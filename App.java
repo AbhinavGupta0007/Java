@@ -1,74 +1,84 @@
 
-import java.util.TreeSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-// Class responsible for managing product prices
-class ProductPriceManager {
+// Class responsible for managing cache
+class CacheManager {
 
-    // Encapsulation
-    private final TreeSet<Integer> productPrices = new TreeSet<>();
+    // Encapsulation: private cache
+    private final Map<Integer, String> cache = new LinkedHashMap<>();
 
-    // Method to add product price
-    public boolean addPrice(Integer price) {
+    // Method to add data to cache
+    public boolean addToCache(Integer key, String value) {
 
-        // Validate price
-        if (price == null || price <= 0) {
+        if (key == null || key <= 0) {
+            System.out.println("Invalid cache key.");
             return false;
         }
 
-        // TreeSet automatically rejects duplicates
-        return productPrices.add(price);
+        if (value == null || value.trim().isEmpty()) {
+            System.out.println("Invalid cache value.");
+            return false;
+        }
+
+        cache.put(key, value.trim());
+        return true;
     }
 
-    // Method to display all product prices
-    public void displayPrices() {
+    // Method to retrieve cached data
+    public String getFromCache(Integer key) {
 
-        if (productPrices.isEmpty()) {
-            System.out.println("No product prices available.");
+        if (key == null) {
+            return null;
+        }
+
+        return cache.get(key);
+    }
+
+    // Method to display all cached entries
+    public void displayCache() {
+
+        if (cache.isEmpty()) {
+            System.out.println("Cache is empty.");
             return;
         }
 
-        System.out.println("\nProduct prices in ascending order:");
+        System.out.println("\nCached entries:");
 
-        for (Integer price : productPrices) {
-            System.out.println(price);
+        for (Map.Entry<Integer, String> entry : cache.entrySet()) {
+
+            System.out.println(
+                entry.getKey() + " = " + entry.getValue()
+            );
         }
 
-        System.out.println("Total unique prices: " + productPrices.size());
+        System.out.println("Total entries: " + cache.size());
     }
 
-    // Method to check whether a price exists
-    public boolean containsPrice(Integer price) {
+    // Method to check whether a key exists
+    public boolean containsKey(Integer key) {
 
-        if (price == null) {
+        if (key == null) {
             return false;
         }
 
-        return productPrices.contains(price);
+        return cache.containsKey(key);
     }
 
-    // Method to return the lowest price
-    public Integer getLowestPrice() {
+    // Method to remove cached data
+    public boolean removeFromCache(Integer key) {
 
-        if (productPrices.isEmpty()) {
-            return null;
+        if (key == null || !cache.containsKey(key)) {
+            return false;
         }
 
-        return productPrices.first();
+        cache.remove(key);
+        return true;
     }
 
-    // Method to return the highest price
-    public Integer getHighestPrice() {
-
-        if (productPrices.isEmpty()) {
-            return null;
-        }
-
-        return productPrices.last();
-    }
-
-    // Method to return total unique prices
-    public int getPriceCount() {
-        return productPrices.size();
+    // Method to return cache size
+    public int getCacheSize() {
+        return cache.size();
     }
 }
 
@@ -77,50 +87,38 @@ public class App {
 
     public static void main(String[] args) {
 
-        ProductPriceManager manager = new ProductPriceManager();
+        CacheManager manager = new CacheManager();
 
-        // Product prices
-        int[] prices = {499, 199, 999, 299, 199, 599, 499};
+        // Adding entries
+        manager.addToCache(101, "Laptop");
+        manager.addToCache(102, "Mobile");
+        manager.addToCache(103, "Keyboard");
+        manager.addToCache(104, "Mouse");
 
-        // Adding prices
-        for (int price : prices) {
-
-            boolean added = manager.addPrice(price);
-
-            if (!added) {
-                System.out.println(
-                    "Duplicate or invalid price rejected: " + price
-                );
-            }
-        }
+        // Demonstrating duplicate key
+        manager.addToCache(102, "Tablet");
 
         // Testing invalid inputs
-        if (!manager.addPrice(null)) {
-            System.out.println("Null price rejected.");
-        }
+        manager.addToCache(null, "Monitor");
+        manager.addToCache(105, "   ");
 
-        if (!manager.addPrice(-100)) {
-            System.out.println("Negative price rejected.");
-        }
+        // Display cache
+        manager.displayCache();
 
-        if (!manager.addPrice(0)) {
-            System.out.println("Zero price rejected.");
-        }
-
-        // Display all sorted prices
-        manager.displayPrices();
-
-        // Display lowest and highest prices
-        System.out.println("\nLowest price: " + manager.getLowestPrice());
-
-        System.out.println("Highest price: " + manager.getHighestPrice());
-
-        // Check whether a price exists
+        // Retrieve an entry
         System.out.println(
-            "Is price 499 available? " + manager.containsPrice(499)
+            "\nValue for key 102: " + manager.getFromCache(102)
         );
 
-        // Total number of unique prices
-        System.out.println("Total prices: " + manager.getPriceCount());
+        // Check whether key exists
+        System.out.println(
+            "Does key 103 exist? " + manager.containsKey(103)
+        );
+
+        // Remove an entry
+        manager.removeFromCache(103);
+
+        System.out.println("\nAfter removing key 103:");
+        manager.displayCache();
     }
 }
