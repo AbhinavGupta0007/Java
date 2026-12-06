@@ -1,57 +1,69 @@
 
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.Map;
+import java.util.TreeMap;
 
-// Class responsible for managing books
-class BookManager {
+// Class responsible for managing student records
+class StudentManager {
 
     // Encapsulation
-    private final Set<String> books = new LinkedHashSet<>();
+    private final Map<Integer, String> students = new TreeMap<>();
 
-    // Method to add a book
-    public boolean addBook(String bookTitle) {
+    // Method to add a student
+    public boolean addStudent(Integer studentId, String studentName) {
 
-        if (bookTitle == null || bookTitle.trim().isEmpty()) {
+        // Validate student ID
+        if (studentId == null || studentId <= 0) {
             return false;
         }
 
-        // LinkedHashSet automatically prevents duplicates
-        return books.add(bookTitle.trim());
+        // Validate student name
+        if (studentName == null || studentName.trim().isEmpty()) {
+            return false;
+        }
+
+        // Prevent duplicate student IDs
+        if (students.containsKey(studentId)) {
+            return false;
+        }
+
+        students.put(studentId, studentName.trim());
+        return true;
     }
 
-    // Method to display all books
-    public void displayBooks() {
+    // Method to display students in sorted order
+    public void displayStudents() {
 
-        if (books.isEmpty()) {
-            System.out.println("No books available.");
+        if (students.isEmpty()) {
+            System.out.println("No student records available.");
             return;
         }
 
-        System.out.println("\nBooks in insertion order:");
+        System.out.println("\nStudents sorted by ID:");
 
-        int bookNumber = 1;
+        for (Map.Entry<Integer, String> entry : students.entrySet()) {
 
-        for (String book : books) {
-            System.out.println(bookNumber + ". " + book);
-            bookNumber++;
+            System.out.println(
+                "ID: " + entry.getKey()
+                + ", Name: " + entry.getValue()
+            );
         }
 
-        System.out.println("Total unique books: " + books.size());
+        System.out.println("Total students: " + students.size());
     }
 
-    // Method to check whether a book exists
-    public boolean containsBook(String bookTitle) {
+    // Method to search for a student
+    public String findStudent(Integer studentId) {
 
-        if (bookTitle == null || bookTitle.trim().isEmpty()) {
-            return false;
+        if (studentId == null || studentId <= 0) {
+            return null;
         }
 
-        return books.contains(bookTitle.trim());
+        return students.get(studentId);
     }
 
-    // Method to return total unique books
-    public int getBookCount() {
-        return books.size();
+    // Method to return total students
+    public int getStudentCount() {
+        return students.size();
     }
 }
 
@@ -60,43 +72,36 @@ public class App {
 
     public static void main(String[] args) {
 
-        BookManager manager = new BookManager();
+        StudentManager manager = new StudentManager();
 
-        // Adding books
-        String[] bookTitles = {
-            "Java Programming",
-            "Effective Java",
-            "Clean Code",
-            "Python Basics",
-            "Java Programming",
-            "Data Structures"
-        };
+        // Adding students in unsorted order
+        manager.addStudent(105, "Abhinav");
+        manager.addStudent(102, "Rahul");
+        manager.addStudent(104, "Aman");
+        manager.addStudent(101, "Priya");
+        manager.addStudent(103, "Rohan");
 
-        for (String title : bookTitles) {
-
-            if (manager.addBook(title)) {
-                System.out.println("Added: " + title);
-            } else {
-                System.out.println("Duplicate or invalid book: " + title);
-            }
+        // Testing duplicate student ID
+        if (!manager.addStudent(102, "Karan")) {
+            System.out.println("Duplicate student ID rejected.");
         }
 
-        // Testing edge cases
-        if (!manager.addBook(null)) {
-            System.out.println("Null book title rejected.");
+        // Testing invalid inputs
+        if (!manager.addStudent(null, "John")) {
+            System.out.println("Invalid student ID.");
         }
 
-        if (!manager.addBook("   ")) {
-            System.out.println("Empty book title rejected.");
+        if (!manager.addStudent(106, "   ")) {
+            System.out.println("Invalid student name.");
         }
 
-        // Checking whether a book exists
+        // Searching for a student
         System.out.println(
-            "\nIs Clean Code available? "
-            + manager.containsBook("Clean Code")
+            "\nStudent with ID 104: "
+            + manager.findStudent(104)
         );
 
-        // Displaying books
-        manager.displayBooks();
+        // Displaying sorted records
+        manager.displayStudents();
     }
 }
