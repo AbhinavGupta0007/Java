@@ -1,90 +1,74 @@
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
 
-// Class responsible for browser history
-class BrowserHistory {
+// Class responsible for managing student grades
+class StudentGradeManager {
 
-    private final Deque<String> backHistory = new ArrayDeque<>();
-    private final Deque<String> forwardHistory = new ArrayDeque<>();
+    // Encapsulation
+    private final Map<String, Integer> studentGrades = new HashMap<>();
 
-    private String currentPage;
+    // Method to add a student and grade
+    public boolean addStudent(String studentName, Integer grade) {
 
-    // Visit a new website
-    public boolean visitPage(String url) {
-
-        if (url == null || url.trim().isEmpty()) {
+        // Validate student name
+        if (studentName == null || studentName.trim().isEmpty()) {
             return false;
         }
 
-        // Save current page before visiting a new one
-        if (currentPage != null) {
-            backHistory.push(currentPage); // Save the current page to back history , .push() adds the current page to the top of the back history stack.
-        }
-
-        currentPage = url.trim();
-
-        // New navigation clears forward history
-        forwardHistory.clear();
-
-        System.out.println("Visited: " + currentPage);
-        return true;
-    }
-
-    // Go to the previous page
-    public boolean goBack() {
-
-        if (backHistory.isEmpty()) {
-            System.out.println("No previous page available.");
+        // Validate grade
+        if (grade == null || grade < 0 || grade > 100) {
             return false;
         }
 
-        // Save current page in forward history
-        forwardHistory.push(currentPage); // Save the current page to forward history , .push() adds the current page to the top of the forward history stack.
-
-        // Restore previous page
-        currentPage = backHistory.pop(); // Restore the last visited page from back history , .pop() removes and returns the top element of the back history stack.
-
-        System.out.println("Moved back to: " + currentPage);
+        studentGrades.put(studentName.trim(), grade);
         return true;
     }
 
-    // Go to the next page
-    public boolean goForward() {
+    // Method to retrieve a student's grade
+    public Integer getGrade(String studentName) {
 
-        if (forwardHistory.isEmpty()) {
-            System.out.println("No forward page available.");
-            return false;
+        if (studentName == null || studentName.trim().isEmpty()) {
+            return null;
         }
 
-        // Save current page in back history
-        backHistory.push(currentPage);
-
-        // Restore next page
-        currentPage = forwardHistory.pop();
-
-        System.out.println("Moved forward to: " + currentPage);
-        return true;
+        return studentGrades.get(studentName.trim());
     }
 
-    // Display current page
-    public void displayCurrentPage() {
+    // Method to display all students and grades
+    public void displayAllGrades() {
 
-        if (currentPage == null) {
-            System.out.println("No page is currently open.");
+        if (studentGrades.isEmpty()) {
+            System.out.println("No student records available.");
             return;
         }
 
-        System.out.println("Current page: " + currentPage);
+        System.out.println("\nStudent Grades:");
+
+        for (Map.Entry<String, Integer> entry : studentGrades.entrySet()) {
+
+            System.out.println(
+                "Student: " + entry.getKey()
+                + ", Grade: " + entry.getValue()
+            );
+        }
+
+        System.out.println("Total students: " + studentGrades.size());
     }
 
-    // Display browser history
-    public void displayHistory() {
+    // Method to check whether a student exists
+    public boolean containsStudent(String studentName) {
 
-        System.out.println("\nBack history: " + backHistory);
-        System.out.println("Forward history: " + forwardHistory);
+        if (studentName == null || studentName.trim().isEmpty()) {
+            return false;
+        }
 
-        displayCurrentPage();
+        return studentGrades.containsKey(studentName.trim());
+    }
+
+    // Method to return total student count
+    public int getStudentCount() {
+        return studentGrades.size();
     }
 }
 
@@ -93,44 +77,41 @@ public class App {
 
     public static void main(String[] args) {
 
-        BrowserHistory browser = new BrowserHistory();
+        StudentGradeManager manager = new StudentGradeManager();
 
-        // Visiting websites
-        browser.visitPage("Google");
-        browser.visitPage("YouTube");
-        browser.visitPage("GitHub");
-        browser.visitPage("Amazon");
+        // Adding students and their grades
+        manager.addStudent("Abhinav", 90);
+        manager.addStudent("Rahul", 85);
+        manager.addStudent("Priya", 95);
+        manager.addStudent("Aman", 88);
 
-        // Display current state
-        browser.displayHistory();
+        // Testing duplicate student name
+        manager.addStudent("Abhinav", 92);
 
-        // Go back twice
-        System.out.println("\n--- Going Back ---");
+        // Testing invalid inputs
+        if (!manager.addStudent(null, 80)) {
+            System.out.println("Invalid student name.");
+        }
 
-        browser.goBack(); // goBack() method is called to navigate to the previous page in the browser history.
-        browser.goBack(); // goBack() method is called again to navigate to the previous page in the browser history.
+        if (!manager.addStudent("Rohan", 105)) {
+            System.out.println("Invalid grade.");
+        }
 
-        browser.displayHistory();
+        if (!manager.addStudent("   ", 75)) {
+            System.out.println("Empty student name rejected.");
+        }
 
-        // Go forward once
-        System.out.println("\n--- Going Forward ---");
+        // Retrieving an individual student's grade
+        System.out.println(
+            "\nAbhinav's grade: " + manager.getGrade("Abhinav")
+        );
 
-        browser.goForward(); // goForward() method is called to navigate to the next page in the browser history.
+        // Checking whether a student exists
+        System.out.println(
+            "Is Priya registered? " + manager.containsStudent("Priya")
+        );
 
-        browser.displayHistory(); // displayHistory() method is called to display the current state of the browser history, including back history, forward history, and the current page.
-
-        // Test new navigation
-        System.out.println("\n--- Visiting New Website ---");
-
-        browser.visitPage("Netflix");
-
-        browser.displayHistory();
-
-        // Test edge cases
-        System.out.println("\n--- Testing Edge Cases ---");
-
-        browser.visitPage(null);
-        browser.goForward(); // goForward() method is called to navigate to the next page in the browser history.
+        // Displaying all student grades
+        manager.displayAllGrades();
     }
 }
-
