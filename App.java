@@ -1,74 +1,65 @@
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
-// Class responsible for managing student grades
-class StudentGradeManager {
+// Class responsible for managing numbers
+class NumberManager {
 
     // Encapsulation
-    private final Map<String, Integer> studentGrades = new HashMap<>();
+    private final List<Integer> numbers = new ArrayList<>();
 
-    // Method to add a student and grade
-    public boolean addStudent(String studentName, Integer grade) {
+    // Method to add a number
+    public boolean addNumber(Integer number) {
 
-        // Validate student name
-        if (studentName == null || studentName.trim().isEmpty()) {
+        if (number == null) {
             return false;
         }
 
-        // Validate grade
-        if (grade == null || grade < 0 || grade > 100) {
-            return false;
-        }
-
-        studentGrades.put(studentName.trim(), grade);
+        numbers.add(number);
         return true;
     }
 
-    // Method to retrieve a student's grade
-    public Integer getGrade(String studentName) {
+    // Method to remove all even numbers using Iterator
+    public int removeEvenNumbers() {
 
-        if (studentName == null || studentName.trim().isEmpty()) {
-            return null;
+        if (numbers.isEmpty()) {
+            System.out.println("List is empty.");
+            return 0;
         }
 
-        return studentGrades.get(studentName.trim());
+        Iterator<Integer> iterator = numbers.iterator();
+
+        int removedCount = 0;
+
+        while (iterator.hasNext()) {
+
+            Integer number = iterator.next();
+
+            if (number % 2 == 0) {
+
+                iterator.remove();
+                removedCount++;
+            }
+        }
+
+        return removedCount;
     }
 
-    // Method to display all students and grades
-    public void displayAllGrades() {
+    // Method to display remaining numbers
+    public void displayNumbers() {
 
-        if (studentGrades.isEmpty()) {
-            System.out.println("No student records available.");
+        if (numbers.isEmpty()) {
+            System.out.println("No numbers available.");
             return;
         }
-
-        System.out.println("\nStudent Grades:");
-
-        for (Map.Entry<String, Integer> entry : studentGrades.entrySet()) {
-
-            System.out.println(
-                "Student: " + entry.getKey()
-                + ", Grade: " + entry.getValue()
-            );
-        }
-
-        System.out.println("Total students: " + studentGrades.size());
+        // java automatically converts an object to a String when we concatenate it with a String.
+        System.out.println("Remaining numbers: " + numbers); // numbers.toString() is called implicitly here
     }
 
-    // Method to check whether a student exists
-    public boolean containsStudent(String studentName) {
-
-        if (studentName == null || studentName.trim().isEmpty()) {
-            return false;
-        }
-
-        return studentGrades.containsKey(studentName.trim());
-    }
-
-    // Method to return total student count
-    public int getStudentCount() {
-        return studentGrades.size();
+    // Method to return total numbers
+    public int getNumberCount() {
+        return numbers.size();
     }
 }
 
@@ -77,41 +68,31 @@ public class App {
 
     public static void main(String[] args) {
 
-        StudentGradeManager manager = new StudentGradeManager();
+        NumberManager manager = new NumberManager();
 
-        // Adding students and their grades
-        manager.addStudent("Abhinav", 90);
-        manager.addStudent("Rahul", 85);
-        manager.addStudent("Priya", 95);
-        manager.addStudent("Aman", 88);
+        // Adding numbers
+        int[] inputNumbers = {
+            10, 15, 20, 25, 30, 35, 40, 45
+        };
 
-        // Testing duplicate student name
-        manager.addStudent("Abhinav", 92);
-
-        // Testing invalid inputs
-        if (!manager.addStudent(null, 80)) {
-            System.out.println("Invalid student name.");
+        for (int number : inputNumbers) {
+            manager.addNumber(number);
         }
 
-        if (!manager.addStudent("Rohan", 105)) {
-            System.out.println("Invalid grade.");
-        }
+        // Display original list
+        System.out.println("Original list:");
+        manager.displayNumbers();
 
-        if (!manager.addStudent("   ", 75)) {
-            System.out.println("Empty student name rejected.");
-        }
+        // Remove even numbers
+        int removedCount = manager.removeEvenNumbers();
 
-        // Retrieving an individual student's grade
-        System.out.println(
-            "\nAbhinav's grade: " + manager.getGrade("Abhinav")
-        );
+        System.out.println("\nEven numbers removed: " + removedCount);
 
-        // Checking whether a student exists
-        System.out.println(
-            "Is Priya registered? " + manager.containsStudent("Priya")
-        );
+        // Display final list
+        manager.displayNumbers();
 
-        // Displaying all student grades
-        manager.displayAllGrades();
+        // Display remaining count
+        System.out.println("Total remaining numbers: "
+                + manager.getNumberCount());
     }
 }
