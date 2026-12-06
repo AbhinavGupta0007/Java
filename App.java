@@ -20,38 +20,32 @@ public class App {
         try {
 
             System.out.print("Enter first number: ");
-
-            if (!scanner.hasNextInt()) {
-                System.out.println("Invalid input! Please enter an integer.");
-                return;
-            }
-
-            int num1 = scanner.nextInt();
+            int num1 = Integer.parseInt(scanner.nextLine());
 
             System.out.print("Enter second number: ");
-
-            if (!scanner.hasNextInt()) {
-                System.out.println("Invalid input! Please enter an integer.");
-                return;
-            }
-
-            int num2 = scanner.nextInt();
+            int num2 = Integer.parseInt(scanner.nextLine());
 
             int result = calculator.divide(num1, num2);
 
             System.out.println("Division result: " + result);
 
-        } 
+        }
         catch (ArithmeticException e) {
 
             System.out.println("Error: Cannot divide by zero.");
 
-        } 
+        }
+        catch (NumberFormatException e) {
+
+            System.out.println("Invalid input! Please enter integers.");
+
+        }
         finally {
 
             scanner.close();
 
             System.out.println("Program execution has ended.");
+
         }
     }
 }
