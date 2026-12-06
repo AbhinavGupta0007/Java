@@ -1,69 +1,90 @@
 
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
-// Class responsible for managing student records
-class StudentManager {
+// Class responsible for browser history
+class BrowserHistory {
 
-    // Encapsulation
-    private final Map<Integer, String> students = new TreeMap<>();
+    private final Deque<String> backHistory = new ArrayDeque<>();
+    private final Deque<String> forwardHistory = new ArrayDeque<>();
 
-    // Method to add a student
-    public boolean addStudent(Integer studentId, String studentName) {
+    private String currentPage;
 
-        // Validate student ID
-        if (studentId == null || studentId <= 0) {
+    // Visit a new website
+    public boolean visitPage(String url) {
+
+        if (url == null || url.trim().isEmpty()) {
             return false;
         }
 
-        // Validate student name
-        if (studentName == null || studentName.trim().isEmpty()) {
-            return false;
+        // Save current page before visiting a new one
+        if (currentPage != null) {
+            backHistory.push(currentPage); // Save the current page to back history , .push() adds the current page to the top of the back history stack.
         }
 
-        // Prevent duplicate student IDs
-        if (students.containsKey(studentId)) {
-            return false;
-        }
+        currentPage = url.trim();
 
-        students.put(studentId, studentName.trim());
+        // New navigation clears forward history
+        forwardHistory.clear();
+
+        System.out.println("Visited: " + currentPage);
         return true;
     }
 
-    // Method to display students in sorted order
-    public void displayStudents() {
+    // Go to the previous page
+    public boolean goBack() {
 
-        if (students.isEmpty()) {
-            System.out.println("No student records available.");
+        if (backHistory.isEmpty()) {
+            System.out.println("No previous page available.");
+            return false;
+        }
+
+        // Save current page in forward history
+        forwardHistory.push(currentPage); // Save the current page to forward history , .push() adds the current page to the top of the forward history stack.
+
+        // Restore previous page
+        currentPage = backHistory.pop(); // Restore the last visited page from back history , .pop() removes and returns the top element of the back history stack.
+
+        System.out.println("Moved back to: " + currentPage);
+        return true;
+    }
+
+    // Go to the next page
+    public boolean goForward() {
+
+        if (forwardHistory.isEmpty()) {
+            System.out.println("No forward page available.");
+            return false;
+        }
+
+        // Save current page in back history
+        backHistory.push(currentPage);
+
+        // Restore next page
+        currentPage = forwardHistory.pop();
+
+        System.out.println("Moved forward to: " + currentPage);
+        return true;
+    }
+
+    // Display current page
+    public void displayCurrentPage() {
+
+        if (currentPage == null) {
+            System.out.println("No page is currently open.");
             return;
         }
 
-        System.out.println("\nStudents sorted by ID:");
-
-        for (Map.Entry<Integer, String> entry : students.entrySet()) {
-
-            System.out.println(
-                "ID: " + entry.getKey()
-                + ", Name: " + entry.getValue()
-            );
-        }
-
-        System.out.println("Total students: " + students.size());
+        System.out.println("Current page: " + currentPage);
     }
 
-    // Method to search for a student
-    public String findStudent(Integer studentId) {
+    // Display browser history
+    public void displayHistory() {
 
-        if (studentId == null || studentId <= 0) {
-            return null;
-        }
+        System.out.println("\nBack history: " + backHistory);
+        System.out.println("Forward history: " + forwardHistory);
 
-        return students.get(studentId);
-    }
-
-    // Method to return total students
-    public int getStudentCount() {
-        return students.size();
+        displayCurrentPage();
     }
 }
 
@@ -72,36 +93,44 @@ public class App {
 
     public static void main(String[] args) {
 
-        StudentManager manager = new StudentManager();
+        BrowserHistory browser = new BrowserHistory();
 
-        // Adding students in unsorted order
-        manager.addStudent(105, "Abhinav");
-        manager.addStudent(102, "Rahul");
-        manager.addStudent(104, "Aman");
-        manager.addStudent(101, "Priya");
-        manager.addStudent(103, "Rohan");
+        // Visiting websites
+        browser.visitPage("Google");
+        browser.visitPage("YouTube");
+        browser.visitPage("GitHub");
+        browser.visitPage("Amazon");
 
-        // Testing duplicate student ID
-        if (!manager.addStudent(102, "Karan")) {
-            System.out.println("Duplicate student ID rejected.");
-        }
+        // Display current state
+        browser.displayHistory();
 
-        // Testing invalid inputs
-        if (!manager.addStudent(null, "John")) {
-            System.out.println("Invalid student ID.");
-        }
+        // Go back twice
+        System.out.println("\n--- Going Back ---");
 
-        if (!manager.addStudent(106, "   ")) {
-            System.out.println("Invalid student name.");
-        }
+        browser.goBack(); // goBack() method is called to navigate to the previous page in the browser history.
+        browser.goBack(); // goBack() method is called again to navigate to the previous page in the browser history.
 
-        // Searching for a student
-        System.out.println(
-            "\nStudent with ID 104: "
-            + manager.findStudent(104)
-        );
+        browser.displayHistory();
 
-        // Displaying sorted records
-        manager.displayStudents();
+        // Go forward once
+        System.out.println("\n--- Going Forward ---");
+
+        browser.goForward(); // goForward() method is called to navigate to the next page in the browser history.
+
+        browser.displayHistory(); // displayHistory() method is called to display the current state of the browser history, including back history, forward history, and the current page.
+
+        // Test new navigation
+        System.out.println("\n--- Visiting New Website ---");
+
+        browser.visitPage("Netflix");
+
+        browser.displayHistory();
+
+        // Test edge cases
+        System.out.println("\n--- Testing Edge Cases ---");
+
+        browser.visitPage(null);
+        browser.goForward(); // goForward() method is called to navigate to the next page in the browser history.
     }
 }
+
