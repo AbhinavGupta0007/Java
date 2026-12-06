@@ -1,57 +1,57 @@
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Spliterator;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
-// Class responsible for managing products
-class ProductManager {
+// Class responsible for managing books
+class BookManager {
 
     // Encapsulation
-    private final List<String> products = new ArrayList<>();
+    private final Set<String> books = new LinkedHashSet<>();
 
-    // Method to add products
-    public void addProduct(String productName) {
+    // Method to add a book
+    public boolean addBook(String bookTitle) {
 
-        if (productName == null || productName.trim().isEmpty()) {
-            System.out.println("Invalid product name.");
+        if (bookTitle == null || bookTitle.trim().isEmpty()) {
+            return false;
+        }
+
+        // LinkedHashSet automatically prevents duplicates
+        return books.add(bookTitle.trim());
+    }
+
+    // Method to display all books
+    public void displayBooks() {
+
+        if (books.isEmpty()) {
+            System.out.println("No books available.");
             return;
         }
 
-        products.add(productName.trim());
-    }
+        System.out.println("\nBooks in insertion order:");
 
-    // Method to display products using Spliterator
-    public void processProducts() {
+        int bookNumber = 1;
 
-        if (products.isEmpty()) {
-            System.out.println("No products available.");
-            return;
+        for (String book : books) {
+            System.out.println(bookNumber + ". " + book);
+            bookNumber++;
         }
 
-        // Creating the original Spliterator , At this point, it represents the entire collection.
-        Spliterator<String> firstPart = products.spliterator();
-
-        // Splitting the original Spliterator
-        Spliterator<String> secondPart = firstPart.trySplit(); 
-
-        // What does trySplit() do?
-        // It attempts to divide the elements represented by the original Spliterator into two parts.
-        // It returns a new Spliterator representing one part and modifies the original Spliterator so it represents the remaining part.
-
-        System.out.println("Processing first part:");
-
-        firstPart.forEachRemaining(System.out::println); // The forEachRemaining() method processes all remaining elements in the Spliterator, applying the specified action (in this case, printing each product name).
-
-        if (secondPart != null) { // Check if the second part is not null before processing it
-            System.out.println("\nProcessing second part:");
-
-            secondPart.forEachRemaining(System.out::println);
-        }
+        System.out.println("Total unique books: " + books.size());
     }
 
-    // Method to return the number of products
-    public int getProductCount() {
-        return products.size();
+    // Method to check whether a book exists
+    public boolean containsBook(String bookTitle) {
+
+        if (bookTitle == null || bookTitle.trim().isEmpty()) {
+            return false;
+        }
+
+        return books.contains(bookTitle.trim());
+    }
+
+    // Method to return total unique books
+    public int getBookCount() {
+        return books.size();
     }
 }
 
@@ -60,23 +60,43 @@ public class App {
 
     public static void main(String[] args) {
 
-        ProductManager manager = new ProductManager();
+        BookManager manager = new BookManager();
 
-        // Adding products
-        manager.addProduct("Laptop");
-        manager.addProduct("Mobile");
-        manager.addProduct("Keyboard");
-        manager.addProduct("Mouse");
-        manager.addProduct("Monitor");
-        manager.addProduct("Headphones");
+        // Adding books
+        String[] bookTitles = {
+            "Java Programming",
+            "Effective Java",
+            "Clean Code",
+            "Python Basics",
+            "Java Programming",
+            "Data Structures"
+        };
+
+        for (String title : bookTitles) {
+
+            if (manager.addBook(title)) {
+                System.out.println("Added: " + title);
+            } else {
+                System.out.println("Duplicate or invalid book: " + title);
+            }
+        }
 
         // Testing edge cases
-        manager.addProduct(null);
-        manager.addProduct("");
+        if (!manager.addBook(null)) {
+            System.out.println("Null book title rejected.");
+        }
 
-        // Processing products
-        manager.processProducts();
+        if (!manager.addBook("   ")) {
+            System.out.println("Empty book title rejected.");
+        }
 
-        System.out.println("\nTotal products: " + manager.getProductCount());
+        // Checking whether a book exists
+        System.out.println(
+            "\nIs Clean Code available? "
+            + manager.containsBook("Clean Code")
+        );
+
+        // Displaying books
+        manager.displayBooks();
     }
 }
