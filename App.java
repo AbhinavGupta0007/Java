@@ -1,51 +1,48 @@
 
-import java.util.Scanner;
+class StringCompressor {
 
-// Calculator class
-class Calculator {
+    public String compress(String input) {
 
-    public int divide(int numerator, int denominator) {
-        return numerator / denominator;
+        if (input == null || input.isEmpty()) {
+            return input;
+        }
+
+        StringBuilder result = new StringBuilder();
+
+        int count = 1;
+
+        for (int i = 1; i < input.length(); i++) {
+
+            if (input.charAt(i) == input.charAt(i - 1)) {
+                count++;
+            } 
+            else {
+                result.append(input.charAt(i - 1));
+                result.append(count);
+
+                count = 1;
+            }
+        }
+
+        // Handle the last character group
+        result.append(input.charAt(input.length() - 1));
+        result.append(count);
+
+        return result.toString();
     }
 }
 
-// Main class
 public class App {
 
     public static void main(String[] args) {
 
-        Scanner scanner = new Scanner(System.in);
-        Calculator calculator = new Calculator();
+        StringCompressor compressor = new StringCompressor();
 
-        try {
+        String input = "aaabbcccc";
 
-            System.out.print("Enter first number: ");
-            int num1 = Integer.parseInt(scanner.nextLine());
+        String output = compressor.compress(input);
 
-            System.out.print("Enter second number: ");
-            int num2 = Integer.parseInt(scanner.nextLine());
-
-            int result = calculator.divide(num1, num2);
-
-            System.out.println("Division result: " + result);
-
-        }
-        catch (ArithmeticException e) {
-
-            System.out.println("Error: Cannot divide by zero.");
-
-        }
-        catch (NumberFormatException e) {
-
-            System.out.println("Invalid input! Please enter integers.");
-
-        }
-        finally {
-
-            scanner.close();
-
-            System.out.println("Program execution has ended.");
-
-        }
+        System.out.println("Original: " + input);
+        System.out.println("Compressed: " + output);
     }
 }
