@@ -1,157 +1,129 @@
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
-// Class representing a Movie
-class Movie implements Comparable<Movie> {
+// Employee class
+class Employee {
 
-    private final String title;
-    private final int releaseYear;
-    private final double rating;
+    private final String name;
+    private final int age;
+    private final double salary;
 
-    // Constructor
-    public Movie(String title, int releaseYear, double rating) {
-        this.title = title;
-        this.releaseYear = releaseYear;
-        this.rating = rating;
+    public Employee(String name, int age, double salary) {
+
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Employee name cannot be empty");
+        }
+
+        if (age <= 0) {
+            throw new IllegalArgumentException("Invalid employee age");
+        }
+
+        if (salary < 0 || !Double.isFinite(salary)) {
+            throw new IllegalArgumentException("Invalid salary");
+        }
+
+        this.name = name.trim();
+        this.age = age;
+        this.salary = salary;
     }
 
-    // Getters
-    public String getTitle() {
-        return title;
+    public String getName() {
+        return name;
     }
 
-    public int getReleaseYear() {
-        return releaseYear;
+    public int getAge() {
+        return age;
     }
 
-    public double getRating() {
-        return rating;
+    public double getSalary() {
+        return salary;
     }
 
-    // Defining natural sorting order
     @Override
-    public int compareTo(Movie other) {
+    public String toString() {
+        return "Name: " + name +
+               ", Age: " + age +
+               ", Salary: " + salary;
+    }
+}
 
-        int result = Double.compare(this.rating, other.rating);
+// Custom Comparator class
+class EmployeeSalaryComparator implements Comparator<Employee> {
 
-        // If ratings are equal, sort by movie title
+    @Override
+    public int compare(Employee e1, Employee e2) {
+
+        // Descending order of salary
+        int result = Double.compare(e2.getSalary(), e1.getSalary());
+
+        // If salary is equal, sort by name
         if (result == 0) {
-            return this.title.compareToIgnoreCase(other.title);
-            // compareToIgnoreCase() compares strings without considering uppercase and lowercase differences.
+            return e1.getName().compareToIgnoreCase(e2.getName());
         }
 
         return result;
     }
-
-    // String representation of Movie
-    @Override
-    public String toString() {
-        return "Movie: " + title
-                + " | Year: " + releaseYear
-                + " | Rating: " + rating;
-    }
 }
 
-// Class responsible for managing movies
-class MovieManager {
+// Employee management class
+class EmployeeManager {
 
-    private final List<Movie> movies = new ArrayList<>();
+    private final List<Employee> employees = new ArrayList<>();
 
-    // Method to add a movie
-    public boolean addMovie(String title, int releaseYear, double rating) {
+    public void addEmployee(Employee employee) {
 
-        if (title == null || title.trim().isEmpty()) {
-            System.out.println("Invalid movie title.");
-            return false;
-        }
-
-        if (releaseYear <= 0) {
-            System.out.println("Invalid release year.");
-            return false;
-        }
-
-        if (!Double.isFinite(rating) || rating < 0 || rating > 10) {
-            System.out.println("Invalid rating. Use 0 to 10.");
-            return false;
-        }
-
-        Movie movie = new Movie(
-                title.trim(), releaseYear, rating
-        );
-
-        movies.add(movie);
-        return true;
-    }
-
-    // Method to sort movies by natural ordering
-    public void sortMoviesByRating() {
-
-        if (movies.isEmpty()) {
-            System.out.println("No movies available.");
+        if (employee == null) {
+            System.out.println("Cannot add a null employee");
             return;
         }
 
-        Collections.sort(movies);
+        employees.add(employee);
     }
 
-    // Method to display all movies
-    public void displayMovies() {
+    public void sortEmployeesBySalary() {
 
-        if (movies.isEmpty()) {
-            System.out.println("No movies available.");
+        if (employees.isEmpty()) {
+            System.out.println("No employees available");
             return;
         }
 
-        System.out.println("\nMovies:");
-
-        for (Movie movie : movies) {
-            System.out.println(movie);
-        }
-
-        System.out.println("Total movies: " + movies.size());
+        employees.sort(new EmployeeSalaryComparator());
     }
 
-    // Method to return total movies
-    public int getMovieCount() {
-        return movies.size();
+    public void displayEmployees() {
+
+        if (employees.isEmpty()) {
+            System.out.println("No employees available");
+            return;
+        }
+
+        for (Employee employee : employees) {
+            System.out.println(employee);
+        }
     }
 }
 
-// Main class
+// Main class - keep this public class name as App
 public class App {
 
     public static void main(String[] args) {
 
-        MovieManager manager = new MovieManager();
+        EmployeeManager manager = new EmployeeManager();
 
-        // Adding movies
-        manager.addMovie("Avengers", 2019, 8.5);
-        manager.addMovie("Inception", 2010, 9.0);
-        manager.addMovie("Interstellar", 2014, 8.7);
-        manager.addMovie("Joker", 2019, 7.5);
-        manager.addMovie("Batman", 2022, 8.5);
+        manager.addEmployee(new Employee("Abhinav", 21, 50000));
+        manager.addEmployee(new Employee("Rahul", 24, 75000));
+        manager.addEmployee(new Employee("Amit", 23, 60000));
+        manager.addEmployee(new Employee("Priya", 25, 75000));
+        manager.addEmployee(new Employee("Neha", 22, 45000));
 
-        // Testing invalid inputs
-        manager.addMovie(null, 2020, 8.0);
-        manager.addMovie("Invalid Movie", -2020, 7.0);
-        manager.addMovie("Invalid Rating", 2020, 11.0);
+        System.out.println("Before Sorting:");
+        manager.displayEmployees();
 
-        // Display original list
-        System.out.println("Before sorting:");
-        manager.displayMovies();
+        manager.sortEmployeesBySalary();
 
-        // Sort movies by rating
-        manager.sortMoviesByRating();
-
-        // Display sorted list
-        System.out.println("\nAfter sorting by rating:");
-        manager.displayMovies();
-
-        // Total movie count
-        System.out.println(
-            "\nTotal movies: " + manager.getMovieCount()
-        );
+        System.out.println("\nAfter Sorting (Descending Salary):");
+        manager.displayEmployees();
     }
 }
