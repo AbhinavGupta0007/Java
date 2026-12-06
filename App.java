@@ -1,129 +1,57 @@
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.Scanner;
 
-// Employee class
-class Employee {
+// Calculator class
+class Calculator {
 
-    private final String name;
-    private final int age;
-    private final double salary;
-
-    public Employee(String name, int age, double salary) {
-
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Employee name cannot be empty");
-        }
-
-        if (age <= 0) {
-            throw new IllegalArgumentException("Invalid employee age");
-        }
-
-        if (salary < 0 || !Double.isFinite(salary)) {
-            throw new IllegalArgumentException("Invalid salary");
-        }
-
-        this.name = name.trim();
-        this.age = age;
-        this.salary = salary;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public int getAge() {
-        return age;
-    }
-
-    public double getSalary() {
-        return salary;
-    }
-
-    @Override
-    public String toString() {
-        return "Name: " + name +
-               ", Age: " + age +
-               ", Salary: " + salary;
+    public int divide(int numerator, int denominator) {
+        return numerator / denominator;
     }
 }
 
-// Custom Comparator class
-class EmployeeSalaryComparator implements Comparator<Employee> {
-
-    @Override
-    public int compare(Employee e1, Employee e2) {
-
-        // Descending order of salary
-        int result = Double.compare(e2.getSalary(), e1.getSalary());
-
-        // If salary is equal, sort by name
-        if (result == 0) {
-            return e1.getName().compareToIgnoreCase(e2.getName());
-        }
-
-        return result;
-    }
-}
-
-// Employee management class
-class EmployeeManager {
-
-    private final List<Employee> employees = new ArrayList<>();
-
-    public void addEmployee(Employee employee) {
-
-        if (employee == null) {
-            System.out.println("Cannot add a null employee");
-            return;
-        }
-
-        employees.add(employee);
-    }
-
-    public void sortEmployeesBySalary() {
-
-        if (employees.isEmpty()) {
-            System.out.println("No employees available");
-            return;
-        }
-
-        employees.sort(new EmployeeSalaryComparator());
-    }
-
-    public void displayEmployees() {
-
-        if (employees.isEmpty()) {
-            System.out.println("No employees available");
-            return;
-        }
-
-        for (Employee employee : employees) {
-            System.out.println(employee);
-        }
-    }
-}
-
-// Main class - keep this public class name as App
+// Main class
 public class App {
 
     public static void main(String[] args) {
 
-        EmployeeManager manager = new EmployeeManager();
+        Scanner scanner = new Scanner(System.in);
+        Calculator calculator = new Calculator();
 
-        manager.addEmployee(new Employee("Abhinav", 21, 50000));
-        manager.addEmployee(new Employee("Rahul", 24, 75000));
-        manager.addEmployee(new Employee("Amit", 23, 60000));
-        manager.addEmployee(new Employee("Priya", 25, 75000));
-        manager.addEmployee(new Employee("Neha", 22, 45000));
+        try {
 
-        System.out.println("Before Sorting:");
-        manager.displayEmployees();
+            System.out.print("Enter first number: ");
 
-        manager.sortEmployeesBySalary();
+            if (!scanner.hasNextInt()) {
+                System.out.println("Invalid input! Please enter an integer.");
+                return;
+            }
 
-        System.out.println("\nAfter Sorting (Descending Salary):");
-        manager.displayEmployees();
+            int num1 = scanner.nextInt();
+
+            System.out.print("Enter second number: ");
+
+            if (!scanner.hasNextInt()) {
+                System.out.println("Invalid input! Please enter an integer.");
+                return;
+            }
+
+            int num2 = scanner.nextInt();
+
+            int result = calculator.divide(num1, num2);
+
+            System.out.println("Division result: " + result);
+
+        } 
+        catch (ArithmeticException e) {
+
+            System.out.println("Error: Cannot divide by zero.");
+
+        } 
+        finally {
+
+            scanner.close();
+
+            System.out.println("Program execution has ended.");
+        }
     }
 }
