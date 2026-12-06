@@ -1,65 +1,74 @@
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
+import java.util.TreeSet;
 
-// Class responsible for managing numbers
-class NumberManager {
+// Class responsible for managing product prices
+class ProductPriceManager {
 
     // Encapsulation
-    private final List<Integer> numbers = new ArrayList<>();
+    private final TreeSet<Integer> productPrices = new TreeSet<>();
 
-    // Method to add a number
-    public boolean addNumber(Integer number) {
+    // Method to add product price
+    public boolean addPrice(Integer price) {
 
-        if (number == null) {
+        // Validate price
+        if (price == null || price <= 0) {
             return false;
         }
 
-        numbers.add(number);
-        return true;
+        // TreeSet automatically rejects duplicates
+        return productPrices.add(price);
     }
 
-    // Method to remove all even numbers using Iterator
-    public int removeEvenNumbers() {
+    // Method to display all product prices
+    public void displayPrices() {
 
-        if (numbers.isEmpty()) {
-            System.out.println("List is empty.");
-            return 0;
-        }
-
-        Iterator<Integer> iterator = numbers.iterator();
-
-        int removedCount = 0;
-
-        while (iterator.hasNext()) {
-
-            Integer number = iterator.next();
-
-            if (number % 2 == 0) {
-
-                iterator.remove();
-                removedCount++;
-            }
-        }
-
-        return removedCount;
-    }
-
-    // Method to display remaining numbers
-    public void displayNumbers() {
-
-        if (numbers.isEmpty()) {
-            System.out.println("No numbers available.");
+        if (productPrices.isEmpty()) {
+            System.out.println("No product prices available.");
             return;
         }
-        // java automatically converts an object to a String when we concatenate it with a String.
-        System.out.println("Remaining numbers: " + numbers); // numbers.toString() is called implicitly here
+
+        System.out.println("\nProduct prices in ascending order:");
+
+        for (Integer price : productPrices) {
+            System.out.println(price);
+        }
+
+        System.out.println("Total unique prices: " + productPrices.size());
     }
 
-    // Method to return total numbers
-    public int getNumberCount() {
-        return numbers.size();
+    // Method to check whether a price exists
+    public boolean containsPrice(Integer price) {
+
+        if (price == null) {
+            return false;
+        }
+
+        return productPrices.contains(price);
+    }
+
+    // Method to return the lowest price
+    public Integer getLowestPrice() {
+
+        if (productPrices.isEmpty()) {
+            return null;
+        }
+
+        return productPrices.first();
+    }
+
+    // Method to return the highest price
+    public Integer getHighestPrice() {
+
+        if (productPrices.isEmpty()) {
+            return null;
+        }
+
+        return productPrices.last();
+    }
+
+    // Method to return total unique prices
+    public int getPriceCount() {
+        return productPrices.size();
     }
 }
 
@@ -68,31 +77,50 @@ public class App {
 
     public static void main(String[] args) {
 
-        NumberManager manager = new NumberManager();
+        ProductPriceManager manager = new ProductPriceManager();
 
-        // Adding numbers
-        int[] inputNumbers = {
-            10, 15, 20, 25, 30, 35, 40, 45
-        };
+        // Product prices
+        int[] prices = {499, 199, 999, 299, 199, 599, 499};
 
-        for (int number : inputNumbers) {
-            manager.addNumber(number);
+        // Adding prices
+        for (int price : prices) {
+
+            boolean added = manager.addPrice(price);
+
+            if (!added) {
+                System.out.println(
+                    "Duplicate or invalid price rejected: " + price
+                );
+            }
         }
 
-        // Display original list
-        System.out.println("Original list:");
-        manager.displayNumbers();
+        // Testing invalid inputs
+        if (!manager.addPrice(null)) {
+            System.out.println("Null price rejected.");
+        }
 
-        // Remove even numbers
-        int removedCount = manager.removeEvenNumbers();
+        if (!manager.addPrice(-100)) {
+            System.out.println("Negative price rejected.");
+        }
 
-        System.out.println("\nEven numbers removed: " + removedCount);
+        if (!manager.addPrice(0)) {
+            System.out.println("Zero price rejected.");
+        }
 
-        // Display final list
-        manager.displayNumbers();
+        // Display all sorted prices
+        manager.displayPrices();
 
-        // Display remaining count
-        System.out.println("Total remaining numbers: "
-                + manager.getNumberCount());
+        // Display lowest and highest prices
+        System.out.println("\nLowest price: " + manager.getLowestPrice());
+
+        System.out.println("Highest price: " + manager.getHighestPrice());
+
+        // Check whether a price exists
+        System.out.println(
+            "Is price 499 available? " + manager.containsPrice(499)
+        );
+
+        // Total number of unique prices
+        System.out.println("Total prices: " + manager.getPriceCount());
     }
 }
