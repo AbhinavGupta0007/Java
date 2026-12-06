@@ -1,84 +1,82 @@
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.Comparator;
+import java.util.PriorityQueue;
 
-// Class responsible for managing cache
-class CacheManager {
+// Class representing a task
+class Task {
 
-    // Encapsulation: private cache
-    private final Map<Integer, String> cache = new LinkedHashMap<>();
+    private final String taskName;
+    private final int priority;
 
-    // Method to add data to cache
-    public boolean addToCache(Integer key, String value) {
+    public Task(String taskName, int priority) {
+        this.taskName = taskName;
+        this.priority = priority;
+    }
 
-        if (key == null || key <= 0) {
-            System.out.println("Invalid cache key.");
+    public String getTaskName() {
+        return taskName;
+    }
+
+    public int getPriority() {
+        return priority;
+    }
+}
+
+// Class responsible for managing tasks
+class TaskManager {
+
+    // Smaller priority number means higher priority
+    private final PriorityQueue<Task> tasks =
+            new PriorityQueue<>(
+                Comparator.comparingInt(Task::getPriority)
+            );
+
+    // Method to add a task
+    public boolean addTask(String taskName, Integer priority) {
+
+        if (taskName == null || taskName.trim().isEmpty()) {
+            System.out.println("Invalid task name.");
             return false;
         }
 
-        if (value == null || value.trim().isEmpty()) {
-            System.out.println("Invalid cache value.");
+        if (priority == null || priority < 1 || priority > 3) {
+            System.out.println("Invalid priority. Use 1, 2 or 3.");
             return false;
         }
 
-        cache.put(key, value.trim());
+        tasks.offer(new Task(taskName.trim(), priority));
         return true;
     }
 
-    // Method to retrieve cached data
-    public String getFromCache(Integer key) {
+    // Method to process tasks according to priority
+    public void processTasks() {
 
-        if (key == null) {
-            return null;
-        }
-
-        return cache.get(key);
-    }
-
-    // Method to display all cached entries
-    public void displayCache() {
-
-        if (cache.isEmpty()) {
-            System.out.println("Cache is empty.");
+        if (tasks.isEmpty()) {
+            System.out.println("No tasks available.");
             return;
         }
 
-        System.out.println("\nCached entries:");
+        System.out.println("\nProcessing tasks:");
 
-        for (Map.Entry<Integer, String> entry : cache.entrySet()) {
+        while (!tasks.isEmpty()) {
+
+            Task currentTask = tasks.poll();
 
             System.out.println(
-                entry.getKey() + " = " + entry.getValue()
+                "Task: " + currentTask.getTaskName()
+                + " | Priority: " + currentTask.getPriority()
             );
         }
-
-        System.out.println("Total entries: " + cache.size());
     }
 
-    // Method to check whether a key exists
-    public boolean containsKey(Integer key) {
-
-        if (key == null) {
-            return false;
-        }
-
-        return cache.containsKey(key);
+    // Method to display the number of pending tasks
+    public int getTaskCount() {
+        return tasks.size();
     }
 
-    // Method to remove cached data
-    public boolean removeFromCache(Integer key) {
-
-        if (key == null || !cache.containsKey(key)) {
-            return false;
-        }
-
-        cache.remove(key);
-        return true;
-    }
-
-    // Method to return cache size
-    public int getCacheSize() {
-        return cache.size();
+    // Method to check whether tasks are available
+    public boolean hasTasks() {
+        return !tasks.isEmpty();
     }
 }
 
@@ -87,38 +85,31 @@ public class App {
 
     public static void main(String[] args) {
 
-        CacheManager manager = new CacheManager();
+        TaskManager manager = new TaskManager();
 
-        // Adding entries
-        manager.addToCache(101, "Laptop");
-        manager.addToCache(102, "Mobile");
-        manager.addToCache(103, "Keyboard");
-        manager.addToCache(104, "Mouse");
-
-        // Demonstrating duplicate key
-        manager.addToCache(102, "Tablet");
+        // Adding tasks
+        manager.addTask("Complete project", 3);
+        manager.addTask("Fix production bug", 1);
+        manager.addTask("Attend meeting", 2);
+        manager.addTask("Resolve security issue", 1);
+        manager.addTask("Write documentation", 3);
 
         // Testing invalid inputs
-        manager.addToCache(null, "Monitor");
-        manager.addToCache(105, "   ");
+        manager.addTask(null, 1);
+        manager.addTask("Invalid task", 5);
+        manager.addTask("   ", 2);
 
-        // Display cache
-        manager.displayCache();
-
-        // Retrieve an entry
+        // Display total tasks
         System.out.println(
-            "\nValue for key 102: " + manager.getFromCache(102)
+            "\nTotal pending tasks: " + manager.getTaskCount()
         );
 
-        // Check whether key exists
+        // Process tasks according to priority
+        manager.processTasks();
+
+        // Check whether tasks remain
         System.out.println(
-            "Does key 103 exist? " + manager.containsKey(103)
+            "\nAre tasks remaining? " + manager.hasTasks()
         );
-
-        // Remove an entry
-        manager.removeFromCache(103);
-
-        System.out.println("\nAfter removing key 103:");
-        manager.displayCache();
     }
 }
