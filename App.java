@@ -1,82 +1,121 @@
 
-import java.util.Comparator;
-import java.util.PriorityQueue;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
-// Class representing a task
-class Task {
+// Class representing a Movie
+class Movie implements Comparable<Movie> {
 
-    private final String taskName;
-    private final int priority;
+    private final String title;
+    private final int releaseYear;
+    private final double rating;
 
-    public Task(String taskName, int priority) {
-        this.taskName = taskName;
-        this.priority = priority;
+    // Constructor
+    public Movie(String title, int releaseYear, double rating) {
+        this.title = title;
+        this.releaseYear = releaseYear;
+        this.rating = rating;
     }
 
-    public String getTaskName() {
-        return taskName;
+    // Getters
+    public String getTitle() {
+        return title;
     }
 
-    public int getPriority() {
-        return priority;
+    public int getReleaseYear() {
+        return releaseYear;
+    }
+
+    public double getRating() {
+        return rating;
+    }
+
+    // Defining natural sorting order
+    @Override
+    public int compareTo(Movie other) {
+
+        int result = Double.compare(this.rating, other.rating);
+
+        // If ratings are equal, sort by movie title
+        if (result == 0) {
+            return this.title.compareToIgnoreCase(other.title);
+            // compareToIgnoreCase() compares strings without considering uppercase and lowercase differences.
+        }
+
+        return result;
+    }
+
+    // String representation of Movie
+    @Override
+    public String toString() {
+        return "Movie: " + title
+                + " | Year: " + releaseYear
+                + " | Rating: " + rating;
     }
 }
 
-// Class responsible for managing tasks
-class TaskManager {
+// Class responsible for managing movies
+class MovieManager {
 
-    // Smaller priority number means higher priority
-    private final PriorityQueue<Task> tasks =
-            new PriorityQueue<>(
-                Comparator.comparingInt(Task::getPriority)
-            );
+    private final List<Movie> movies = new ArrayList<>();
 
-    // Method to add a task
-    public boolean addTask(String taskName, Integer priority) {
+    // Method to add a movie
+    public boolean addMovie(String title, int releaseYear, double rating) {
 
-        if (taskName == null || taskName.trim().isEmpty()) {
-            System.out.println("Invalid task name.");
+        if (title == null || title.trim().isEmpty()) {
+            System.out.println("Invalid movie title.");
             return false;
         }
 
-        if (priority == null || priority < 1 || priority > 3) {
-            System.out.println("Invalid priority. Use 1, 2 or 3.");
+        if (releaseYear <= 0) {
+            System.out.println("Invalid release year.");
             return false;
         }
 
-        tasks.offer(new Task(taskName.trim(), priority));
+        if (!Double.isFinite(rating) || rating < 0 || rating > 10) {
+            System.out.println("Invalid rating. Use 0 to 10.");
+            return false;
+        }
+
+        Movie movie = new Movie(
+                title.trim(), releaseYear, rating
+        );
+
+        movies.add(movie);
         return true;
     }
 
-    // Method to process tasks according to priority
-    public void processTasks() {
+    // Method to sort movies by natural ordering
+    public void sortMoviesByRating() {
 
-        if (tasks.isEmpty()) {
-            System.out.println("No tasks available.");
+        if (movies.isEmpty()) {
+            System.out.println("No movies available.");
             return;
         }
 
-        System.out.println("\nProcessing tasks:");
+        Collections.sort(movies);
+    }
 
-        while (!tasks.isEmpty()) {
+    // Method to display all movies
+    public void displayMovies() {
 
-            Task currentTask = tasks.poll();
-
-            System.out.println(
-                "Task: " + currentTask.getTaskName()
-                + " | Priority: " + currentTask.getPriority()
-            );
+        if (movies.isEmpty()) {
+            System.out.println("No movies available.");
+            return;
         }
+
+        System.out.println("\nMovies:");
+
+        for (Movie movie : movies) {
+            System.out.println(movie);
+        }
+
+        System.out.println("Total movies: " + movies.size());
     }
 
-    // Method to display the number of pending tasks
-    public int getTaskCount() {
-        return tasks.size();
-    }
-
-    // Method to check whether tasks are available
-    public boolean hasTasks() {
-        return !tasks.isEmpty();
+    // Method to return total movies
+    public int getMovieCount() {
+        return movies.size();
     }
 }
 
@@ -85,31 +124,34 @@ public class App {
 
     public static void main(String[] args) {
 
-        TaskManager manager = new TaskManager();
+        MovieManager manager = new MovieManager();
 
-        // Adding tasks
-        manager.addTask("Complete project", 3);
-        manager.addTask("Fix production bug", 1);
-        manager.addTask("Attend meeting", 2);
-        manager.addTask("Resolve security issue", 1);
-        manager.addTask("Write documentation", 3);
+        // Adding movies
+        manager.addMovie("Avengers", 2019, 8.5);
+        manager.addMovie("Inception", 2010, 9.0);
+        manager.addMovie("Interstellar", 2014, 8.7);
+        manager.addMovie("Joker", 2019, 7.5);
+        manager.addMovie("Batman", 2022, 8.5);
 
         // Testing invalid inputs
-        manager.addTask(null, 1);
-        manager.addTask("Invalid task", 5);
-        manager.addTask("   ", 2);
+        manager.addMovie(null, 2020, 8.0);
+        manager.addMovie("Invalid Movie", -2020, 7.0);
+        manager.addMovie("Invalid Rating", 2020, 11.0);
 
-        // Display total tasks
+        // Display original list
+        System.out.println("Before sorting:");
+        manager.displayMovies();
+
+        // Sort movies by rating
+        manager.sortMoviesByRating();
+
+        // Display sorted list
+        System.out.println("\nAfter sorting by rating:");
+        manager.displayMovies();
+
+        // Total movie count
         System.out.println(
-            "\nTotal pending tasks: " + manager.getTaskCount()
-        );
-
-        // Process tasks according to priority
-        manager.processTasks();
-
-        // Check whether tasks remain
-        System.out.println(
-            "\nAre tasks remaining? " + manager.hasTasks()
+            "\nTotal movies: " + manager.getMovieCount()
         );
     }
 }
