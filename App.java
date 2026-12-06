@@ -1,107 +1,64 @@
 
-import java.util.Comparator;
-import java.util.PriorityQueue;
+import java.util.LinkedList;
+import java.util.List;
 
-// Class representing a customer
-class Customer {
+// Class responsible for managing the To-Do List
+class TodoManager {
 
-    private final String name;
-    private final int priority;
-    private final long arrivalOrder;
+    // Encapsulation
+    private final List<String> tasks = new LinkedList<>();
 
-    public Customer(String name, int priority, long arrivalOrder) {
-        this.name = name;
-        this.priority = priority;
-        this.arrivalOrder = arrivalOrder;
-    }
+    // Method to add a new task
+    public void addTask(String taskName) {
 
-    public String getName() {
-        return name;
-    }
-
-    public int getPriority() {
-        return priority;
-    }
-
-    public long getArrivalOrder() {
-        return arrivalOrder;
-    }
-
-    @Override
-    public String toString() {
-        return name + " (Priority: " + priority + ")";
-    }
-}
-
-// Class responsible for managing customer support
-class CustomerSupport {
-
-    private final PriorityQueue<Customer> customerQueue; // It tells Java that this PriorityQueue will store only Customer objects.
-    private long arrivalCounter = 0;
-
-    // Constructor to initialize the customer support system
-    public CustomerSupport() {
-
-        // Lower priority number means higher priority
-        customerQueue = new PriorityQueue<>(
-            Comparator.comparingInt(Customer::getPriority)
-                      .thenComparingLong(Customer::getArrivalOrder)
-        );
-        // The comparator first compares customers based on their priority. If two customers have the same priority, it then compares them based on their arrival order, ensuring that the one who arrived first is served first.
-    }
-
-    // Adding a customer to the queue
-    public void addCustomer(String name, int priority) {
-
-        if (name == null || name.trim().isEmpty()) {
-            System.out.println("Invalid customer name.");
+        // Handling null and empty task names
+        if (taskName == null || taskName.trim().isEmpty()) {
+            System.out.println("Invalid task name.");
             return;
         }
 
-        if (priority <= 0) {
-            System.out.println("Invalid priority.");
-            return;
-        }
+        tasks.add(taskName.trim());
 
-        Customer customer = new Customer(
-            name.trim(), priority, arrivalCounter++
-        );
-
-        customerQueue.offer(customer); // The offer() method adds the customer to the priority queue, maintaining the order based on the defined comparator.
-
-        System.out.println(customer.getName() + " added successfully.");
+        System.out.println("Task added: " + taskName.trim());
     }
 
-    // Serving the highest-priority customer
-    public void serveNextCustomer() {
+    // Method to remove a completed task
+    public void removeCompletedTask(String taskName) {
 
-        if (customerQueue.isEmpty()) {
-            System.out.println("No customers waiting.");
+        // Handling invalid input
+        if (taskName == null || taskName.trim().isEmpty()) {
+            System.out.println("Invalid task name.");
             return;
         }
 
-        Customer customer = customerQueue.poll(); // The poll() method retrieves and removes the head of the queue, which is the customer with the highest priority (lowest priority number). If the queue is empty, it returns null.
+        // Removing the task
+        boolean removed = tasks.remove(taskName.trim()); // The remove method returns true if the task was found and removed, otherwise false.
 
-        System.out.println("Serving: " + customer);
+        if (removed) {
+            System.out.println("Task completed and removed: " + taskName.trim());
+        } else {
+            System.out.println("Task not found: " + taskName.trim());
+        }
     }
 
-    // Displaying all waiting customers in priority order
-    public void displayCustomers() {
+    // Method to display remaining tasks
+    public void displayTasks() {
 
-        if (customerQueue.isEmpty()) {
-            System.out.println("No customers in the queue.");
+        if (tasks.isEmpty()) {
+            System.out.println("No pending tasks.");
             return;
         }
 
-        System.out.println("\nCustomers waiting:");
+        System.out.println("\nRemaining Tasks:");
 
-        // Copy the queue so the original queue remains unchanged
-        PriorityQueue<Customer> tempQueue =
-            new PriorityQueue<>(customerQueue);
+        int taskNumber = 1;
 
-        while (!tempQueue.isEmpty()) {
-            System.out.println(tempQueue.poll());
+        for (String task : tasks) {
+            System.out.println(taskNumber + ". " + task);
+            taskNumber++;
         }
+
+        System.out.println("Total pending tasks: " + tasks.size());
     }
 }
 
@@ -110,31 +67,26 @@ public class App {
 
     public static void main(String[] args) {
 
-        CustomerSupport support = new CustomerSupport();
+        // Creating TodoManager object
+        TodoManager todo = new TodoManager();
 
-        // Adding customers
-        support.addCustomer("Rahul", 3);
-        support.addCustomer("Abhinav", 1);
-        support.addCustomer("Priya", 2);
-        support.addCustomer("Aman", 1);
+        // Adding tasks
+        todo.addTask("Complete Java Collections");
+        todo.addTask("Practice DSA");
+        todo.addTask("Learn Spring Boot");
+        todo.addTask("Revise SQL");
 
         // Testing edge cases
-        support.addCustomer(null, 2);
-        support.addCustomer("", 1);
-        support.addCustomer("Rohit", 0);
+        todo.addTask(null);
+        todo.addTask("");
 
-        // Displaying customers
-        support.displayCustomers();
+        // Removing completed tasks
+        System.out.println("\n--- Completing Tasks ---");
 
-        // Serving customers
-        System.out.println("\n--- Customer Service ---");
+        todo.removeCompletedTask("Practice DSA");
+        todo.removeCompletedTask("Learn Python");
 
-        support.serveNextCustomer();
-        support.serveNextCustomer();
-        support.serveNextCustomer();
-        support.serveNextCustomer();
-
-        // Testing empty queue
-        support.serveNextCustomer();
+        // Displaying remaining tasks
+        todo.displayTasks();
     }
 }
