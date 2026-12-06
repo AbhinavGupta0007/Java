@@ -1,64 +1,57 @@
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Spliterator;
 
-// Class responsible for managing the To-Do List
-class TodoManager {
+// Class responsible for managing products
+class ProductManager {
 
     // Encapsulation
-    private final List<String> tasks = new LinkedList<>();
+    private final List<String> products = new ArrayList<>();
 
-    // Method to add a new task
-    public void addTask(String taskName) {
+    // Method to add products
+    public void addProduct(String productName) {
 
-        // Handling null and empty task names
-        if (taskName == null || taskName.trim().isEmpty()) {
-            System.out.println("Invalid task name.");
+        if (productName == null || productName.trim().isEmpty()) {
+            System.out.println("Invalid product name.");
             return;
         }
 
-        tasks.add(taskName.trim());
-
-        System.out.println("Task added: " + taskName.trim());
+        products.add(productName.trim());
     }
 
-    // Method to remove a completed task
-    public void removeCompletedTask(String taskName) {
+    // Method to display products using Spliterator
+    public void processProducts() {
 
-        // Handling invalid input
-        if (taskName == null || taskName.trim().isEmpty()) {
-            System.out.println("Invalid task name.");
+        if (products.isEmpty()) {
+            System.out.println("No products available.");
             return;
         }
 
-        // Removing the task
-        boolean removed = tasks.remove(taskName.trim()); // The remove method returns true if the task was found and removed, otherwise false.
+        // Creating the original Spliterator , At this point, it represents the entire collection.
+        Spliterator<String> firstPart = products.spliterator();
 
-        if (removed) {
-            System.out.println("Task completed and removed: " + taskName.trim());
-        } else {
-            System.out.println("Task not found: " + taskName.trim());
+        // Splitting the original Spliterator
+        Spliterator<String> secondPart = firstPart.trySplit(); 
+
+        // What does trySplit() do?
+        // It attempts to divide the elements represented by the original Spliterator into two parts.
+        // It returns a new Spliterator representing one part and modifies the original Spliterator so it represents the remaining part.
+
+        System.out.println("Processing first part:");
+
+        firstPart.forEachRemaining(System.out::println); // The forEachRemaining() method processes all remaining elements in the Spliterator, applying the specified action (in this case, printing each product name).
+
+        if (secondPart != null) { // Check if the second part is not null before processing it
+            System.out.println("\nProcessing second part:");
+
+            secondPart.forEachRemaining(System.out::println);
         }
     }
 
-    // Method to display remaining tasks
-    public void displayTasks() {
-
-        if (tasks.isEmpty()) {
-            System.out.println("No pending tasks.");
-            return;
-        }
-
-        System.out.println("\nRemaining Tasks:");
-
-        int taskNumber = 1;
-
-        for (String task : tasks) {
-            System.out.println(taskNumber + ". " + task);
-            taskNumber++;
-        }
-
-        System.out.println("Total pending tasks: " + tasks.size());
+    // Method to return the number of products
+    public int getProductCount() {
+        return products.size();
     }
 }
 
@@ -67,26 +60,23 @@ public class App {
 
     public static void main(String[] args) {
 
-        // Creating TodoManager object
-        TodoManager todo = new TodoManager();
+        ProductManager manager = new ProductManager();
 
-        // Adding tasks
-        todo.addTask("Complete Java Collections");
-        todo.addTask("Practice DSA");
-        todo.addTask("Learn Spring Boot");
-        todo.addTask("Revise SQL");
+        // Adding products
+        manager.addProduct("Laptop");
+        manager.addProduct("Mobile");
+        manager.addProduct("Keyboard");
+        manager.addProduct("Mouse");
+        manager.addProduct("Monitor");
+        manager.addProduct("Headphones");
 
         // Testing edge cases
-        todo.addTask(null);
-        todo.addTask("");
+        manager.addProduct(null);
+        manager.addProduct("");
 
-        // Removing completed tasks
-        System.out.println("\n--- Completing Tasks ---");
+        // Processing products
+        manager.processProducts();
 
-        todo.removeCompletedTask("Practice DSA");
-        todo.removeCompletedTask("Learn Python");
-
-        // Displaying remaining tasks
-        todo.displayTasks();
+        System.out.println("\nTotal products: " + manager.getProductCount());
     }
 }
