@@ -1,24 +1,20 @@
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
-// NumberFilter class
-class NumberFilter {
+// ListProcessor class
+class ListProcessor {
 
-    public List<Integer> filterNumbers(List<Integer> numbers) {
+    public List<Integer> flattenList(List<List<Integer>> nestedList) {
 
-        Predicate<Integer> greaterThan10 = num -> num > 10;
+        return nestedList.stream()
 
-        Predicate<Integer> divisibleBy3 = num -> num % 3 == 0;
+                // Convert each inner list into a stream
+                .flatMap(List::stream)
 
-        // Combine both conditions
-        Predicate<Integer> combinedPredicate =
-                greaterThan10.and(divisibleBy3);
-
-        return numbers.stream()
-                .filter(combinedPredicate)
-                .toList();
+                // Collect all elements into one list
+                .collect(Collectors.toList());
     }
 }
 
@@ -27,14 +23,17 @@ public class App {
 
     public static void main(String[] args) {
 
-        List<Integer> numbers =
-                Arrays.asList(3, 9, 12, 15, 18, 20, 21, 24, 30);
+        List<List<Integer>> nestedList = Arrays.asList(
+                Arrays.asList(1, 2, 3),
+                Arrays.asList(4, 5),
+                Arrays.asList(6, 7, 8)
+        );
 
-        NumberFilter filter = new NumberFilter();
+        ListProcessor processor = new ListProcessor();
 
-        List<Integer> result = filter.filterNumbers(numbers);
+        List<Integer> result = processor.flattenList(nestedList);
 
-        System.out.println("Original numbers: " + numbers);
-        System.out.println("Filtered numbers: " + result);
+        System.out.println("Original nested list: " + nestedList);
+        System.out.println("Flattened list: " + result);
     }
 }
