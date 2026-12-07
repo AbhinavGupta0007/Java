@@ -1,14 +1,26 @@
 
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
-// Utility class
-class StringHandler {
+// Employee class
+class Employee {
 
-    public String getStringOrDefault(String input) {
+    private String name;
+    private double salary;
 
-        Optional<String> optional = Optional.ofNullable(input);
+    public Employee(String name, double salary) {
+        this.name = name;
+        this.salary = salary;
+    }
 
-        return optional.orElse("Default String");
+    public String getName() {
+        return name;
+    }
+
+    public double getSalary() {
+        return salary;
     }
 }
 
@@ -17,18 +29,25 @@ public class App {
 
     public static void main(String[] args) {
 
-        StringHandler handler = new StringHandler();
+        // Creating employee objects
+        List<Employee> employees = new ArrayList<>(
+            Arrays.asList(
+                new Employee("Abhinav", 60000),
+                new Employee("Rahul", 45000),
+                new Employee("Amit", 70000),
+                new Employee("Shubham", 40000),
+                new Employee("Vikas", 55000)
+            )
+        );
 
-        // Case 1: Input is not null
-        String name1 = "Abhinav";
+        // Filtering employees and collecting their names
+        List<String> employeeNames = employees.stream()
+                .filter(employee -> employee.getSalary() > 50000)
+                .map(Employee::getName)
+                .collect(Collectors.toList());
 
-        // Case 2: Input is null
-        String name2 = null;
-
-        System.out.println("Result 1: " +
-                handler.getStringOrDefault(name1));
-
-        System.out.println("Result 2: " +
-                handler.getStringOrDefault(name2));
+        // Printing the result
+        System.out.println("Employees earning more than 50000:");
+        System.out.println(employeeNames);
     }
 }
