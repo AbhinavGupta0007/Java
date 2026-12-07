@@ -1,20 +1,28 @@
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
-// NumberProcessor class
-class NumberProcessor {
+// Order class
+class Order {
+    private int orderId;
+    private String status;
 
-    public int calculateEvenSum(List<Integer> numbers) {
+    public Order(int orderId, String status) {
+        this.orderId = orderId;
+        this.status = status;
+    }
 
-        return numbers.parallelStream()
+    public int getOrderId() {
+        return orderId;
+    }
 
-                // Select only even numbers
-                .filter(num -> num % 2 == 0)
+    public String getStatus() {
+        return status;
+    }
 
-                // Calculate their sum
-                .mapToInt(Integer::intValue)
-                .sum();
+    @Override
+    public String toString() {
+        return "Order ID: " + orderId + ", Status: " + status;
     }
 }
 
@@ -23,18 +31,31 @@ public class App {
 
     public static void main(String[] args) {
 
-        List<Integer> numbers = new ArrayList<>();
+        // Creating list of orders
+        List<Order> orders = new ArrayList<>();
 
-        // Generate numbers from 1 to 1000000
-        for (int i = 1; i <= 1000000; i++) {
-            numbers.add(i);
-        }
+        orders.add(new Order(105, "COMPLETED"));
+        orders.add(new Order(102, "CANCELLED"));
+        orders.add(new Order(104, "PENDING"));
+        orders.add(new Order(101, "COMPLETED"));
+        orders.add(new Order(103, "CANCELLED"));
 
-        NumberProcessor processor = new NumberProcessor();
+        // Data processing pipeline
+        List<Integer> result = orders.stream()
 
-        int result = processor.calculateEvenSum(numbers);
+                // 1. Filter cancelled orders
+                .filter(order -> !order.getStatus().equalsIgnoreCase("CANCELLED"))
 
-        System.out.println("Total numbers: " + numbers.size());
-        System.out.println("Sum of even numbers: " + result);
+                // 2. Map orders to their IDs
+                .map(Order::getOrderId)
+
+                // 3. Sort order IDs
+                .sorted()
+
+                // 4. Collect into a new List
+                .collect(Collectors.toList());
+
+        // Display result
+        System.out.println("Processed Order IDs: " + result);
     }
 }
