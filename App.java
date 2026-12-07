@@ -1,27 +1,19 @@
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.Consumer;
 
-// StringProcessor class
-class StringProcessor {
+// NumberProcessor class
+class NumberProcessor {
 
-    public void processStrings(List<String> strings) {
+    public int calculateSumOfSquares(List<Integer> numbers) {
 
-        // First Consumer: Print the string
-        Consumer<String> printString = str ->
-                System.out.println("String: " + str);
+        return numbers.stream()
 
-        // Second Consumer: Print the length
-        Consumer<String> printLength = str ->
-                System.out.println("Length: " + str.length());
+                // Square each number
+                .map(num -> num * num)
 
-        // Chain both Consumers
-        Consumer<String> combinedConsumer =
-                printString.andThen(printLength);
-
-        // Process each string
-        strings.forEach(combinedConsumer);
+                // Calculate sum of squares
+                .reduce(0, (a, b) -> a + b);
     }
 }
 
@@ -30,16 +22,13 @@ public class App {
 
     public static void main(String[] args) {
 
-        List<String> strings = Arrays.asList(
-                "Java",
-                "Spring",
-                "Python",
-                "React"
-        );
+        List<Integer> numbers = Arrays.asList(1, 2, 3, 4, 5);
 
-        StringProcessor processor = new StringProcessor();
+        NumberProcessor processor = new NumberProcessor();
 
-        processor.processStrings(strings);
+        int result = processor.calculateSumOfSquares(numbers);
+
+        System.out.println("Original numbers: " + numbers);
+        System.out.println("Sum of squares: " + result);
     }
 }
-
