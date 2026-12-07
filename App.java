@@ -1,15 +1,15 @@
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.Predicate;
+import java.util.Random;
+import java.util.function.Supplier;
 
-// Implementing Predicate interface
-class StringLengthChecker implements Predicate<String> {
+// Implementing Supplier interface
+class RandomNumberGenerator implements Supplier<Integer> {
+
+    Random random = new Random();
 
     @Override
-    public boolean test(String name) {
-        return name.length() > 5;
+    public Integer get() {
+        return random.nextInt(100) + 1;
     }
 }
 
@@ -17,17 +17,13 @@ public class App {
 
     public static void main(String[] args) {
 
-        // Creating a list
-        List<String> names = new ArrayList<>(
-            Arrays.asList("Abhi", "Rahul", "Abhinav", "Amit", "Shubham")
-        );
+        // Creating Supplier object
+        Supplier<Integer> supplier = new RandomNumberGenerator();
 
-        // Creating object of implementation class
-        Predicate<String> checkLength = new StringLengthChecker();
+        // Generating 10 random numbers
+        for (int i = 1; i <= 10; i++) {
 
-        // Checking if any name has length greater than 5
-        boolean result = names.stream().anyMatch(checkLength);
-
-        System.out.println("Is any name longer than 5 characters? " + result);
+            System.out.println(supplier.get());
+        }
     }
 }
