@@ -1,26 +1,27 @@
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.function.Consumer;
 
-// Employee class
-class Employee {
+// StringProcessor class
+class StringProcessor {
 
-    private String name;
-    private double salary;
+    public void processStrings(List<String> strings) {
 
-    public Employee(String name, double salary) {
-        this.name = name;
-        this.salary = salary;
-    }
+        // First Consumer: Print the string
+        Consumer<String> printString = str ->
+                System.out.println("String: " + str);
 
-    public String getName() {
-        return name;
-    }
+        // Second Consumer: Print the length
+        Consumer<String> printLength = str ->
+                System.out.println("Length: " + str.length());
 
-    public double getSalary() {
-        return salary;
+        // Chain both Consumers
+        Consumer<String> combinedConsumer =
+                printString.andThen(printLength);
+
+        // Process each string
+        strings.forEach(combinedConsumer);
     }
 }
 
@@ -29,25 +30,16 @@ public class App {
 
     public static void main(String[] args) {
 
-        // Creating employee objects
-        List<Employee> employees = new ArrayList<>(
-            Arrays.asList(
-                new Employee("Abhinav", 60000),
-                new Employee("Rahul", 45000),
-                new Employee("Amit", 70000),
-                new Employee("Shubham", 40000),
-                new Employee("Vikas", 55000)
-            )
+        List<String> strings = Arrays.asList(
+                "Java",
+                "Spring",
+                "Python",
+                "React"
         );
 
-        // Filtering employees and collecting their names
-        List<String> employeeNames = employees.stream()
-                .filter(employee -> employee.getSalary() > 50000)
-                .map(Employee::getName)
-                .collect(Collectors.toList());
+        StringProcessor processor = new StringProcessor();
 
-        // Printing the result
-        System.out.println("Employees earning more than 50000:");
-        System.out.println(employeeNames);
+        processor.processStrings(strings);
     }
 }
+
