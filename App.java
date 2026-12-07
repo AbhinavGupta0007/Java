@@ -1,29 +1,44 @@
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
+// Separate class for filtering
+class NumberFilter {
+
+    public List<Integer> filterEvenNumbers(List<Integer> numbers) {
+
+        // Handle null or empty list
+        if (numbers == null || numbers.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // Define a reusable condition
+        Predicate<Integer> isEven =
+                number -> number != null && number % 2 == 0;
+
+        // Filter and return even numbers
+        return numbers.stream()
+                      .filter(isEven)
+                      .collect(Collectors.toList());
+    }
+}
+
+// Main class
 public class App {
 
     public static void main(String[] args) {
 
-        // Create a list of integers
         List<Integer> numbers = Arrays.asList(
-            10, 15, 20, 25, 30, 35, 40
+                10, 15, 20, 25, 30, 35, 40, -4, -3, null
         );
 
-        // Filter even numbers using Lambda Expression
-        List<Integer> evenNumbers = new ArrayList<>();
+        NumberFilter filter = new NumberFilter();
 
-        numbers.forEach(num -> {
-            if (num % 2 == 0) {
-                evenNumbers.add(num);
-            }
-        });
+        List<Integer> evenNumbers =
+                filter.filterEvenNumbers(numbers);
 
-        // Print the filtered list
         System.out.println("Original List: " + numbers);
         System.out.println("Even Numbers: " + evenNumbers);
     }
 }
-
