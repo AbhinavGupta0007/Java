@@ -1,41 +1,34 @@
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.Function;
+import java.util.Optional;
 
-// Implementing Function interface
-class UppercaseTransformer implements Function<String, String> {
+// Utility class
+class StringHandler {
 
-    @Override
-    public String apply(String name) {
-        return name.toUpperCase();
+    public String getStringOrDefault(String input) {
+
+        Optional<String> optional = Optional.ofNullable(input);
+
+        return optional.orElse("Default String");
     }
 }
 
+// Main class
 public class App {
 
     public static void main(String[] args) {
 
-        // Creating a list of lowercase strings
-        List<String> names = new ArrayList<>(
-            Arrays.asList("abhinav", "rahul", "amit", "shubham")
-        );
+        StringHandler handler = new StringHandler();
 
-        // Creating Function object
-        Function<String, String> transformer = new UppercaseTransformer();
+        // Case 1: Input is not null
+        String name1 = "Abhinav";
 
-        // Creating a new list to store uppercase strings
-        List<String> upperCaseNames = new ArrayList<>();
+        // Case 2: Input is null
+        String name2 = null;
 
-        // Transforming each string
-        for (String name : names) {
+        System.out.println("Result 1: " +
+                handler.getStringOrDefault(name1));
 
-            upperCaseNames.add(transformer.apply(name));
-        }
-
-        // Printing original and transformed lists
-        System.out.println("Original names: " + names);
-        System.out.println("Uppercase names: " + upperCaseNames);
+        System.out.println("Result 2: " +
+                handler.getStringOrDefault(name2));
     }
 }
