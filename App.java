@@ -1,20 +1,47 @@
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
-// ListProcessor class
-class ListProcessor {
+// User class
+class User {
 
-    public List<Integer> flattenList(List<List<Integer>> nestedList) {
+    private String username;
+    private String email;
 
-        return nestedList.stream()
+    public User(String username, String email) {
+        this.username = username;
+        this.email = email;
+    }
 
-                // Convert each inner list into a stream
-                .flatMap(List::stream)
+    public String getUsername() {
+        return username;
+    }
 
-                // Collect all elements into one list
-                .collect(Collectors.toList());
+    public String getEmail() {
+        return email;
+    }
+
+    @Override
+    public String toString() {
+        return "Username: " + username + ", Email: " + email;
+    }
+}
+
+// UserService class
+class UserService {
+
+    private List<User> users;
+
+    public UserService(List<User> users) {
+        this.users = users;
+    }
+
+    public Optional<User> findUser(String username) {
+
+        return users.stream()
+                .filter(user -> user.getUsername().equalsIgnoreCase(username))
+                .findFirst();
     }
 }
 
@@ -23,17 +50,26 @@ public class App {
 
     public static void main(String[] args) {
 
-        List<List<Integer>> nestedList = Arrays.asList(
-                Arrays.asList(1, 2, 3),
-                Arrays.asList(4, 5),
-                Arrays.asList(6, 7, 8)
+        List<User> users = Arrays.asList(
+                new User("Abhinav", "abhinav@gmail.com"),
+                new User("Rahul", "rahul@gmail.com"),
+                new User("Aman", "aman@gmail.com")
         );
 
-        ListProcessor processor = new ListProcessor();
+        UserService userService = new UserService(users);
 
-        List<Integer> result = processor.flattenList(nestedList);
+        String searchUsername = "Abhinav";
 
-        System.out.println("Original nested list: " + nestedList);
-        System.out.println("Flattened list: " + result);
+        Optional<User> result = userService.findUser(searchUsername);
+
+        if (result.isPresent()) {
+
+            System.out.println("User found!");
+            System.out.println(result.get());
+
+        } else {
+
+            System.out.println("Error: User not found!");
+        }
     }
 }
