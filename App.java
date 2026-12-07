@@ -1,44 +1,33 @@
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
-// Separate class for filtering
-class NumberFilter {
+// Implementing Predicate interface
+class StringLengthChecker implements Predicate<String> {
 
-    public List<Integer> filterEvenNumbers(List<Integer> numbers) {
-
-        // Handle null or empty list
-        if (numbers == null || numbers.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        // Define a reusable condition
-        Predicate<Integer> isEven =
-                number -> number != null && number % 2 == 0;
-
-        // Filter and return even numbers
-        return numbers.stream()
-                      .filter(isEven)
-                      .collect(Collectors.toList());
+    @Override
+    public boolean test(String name) {
+        return name.length() > 5;
     }
 }
 
-// Main class
 public class App {
 
     public static void main(String[] args) {
 
-        List<Integer> numbers = Arrays.asList(
-                10, 15, 20, 25, 30, 35, 40, -4, -3, null
+        // Creating a list
+        List<String> names = new ArrayList<>(
+            Arrays.asList("Abhi", "Rahul", "Abhinav", "Amit", "Shubham")
         );
 
-        NumberFilter filter = new NumberFilter();
+        // Creating object of implementation class
+        Predicate<String> checkLength = new StringLengthChecker();
 
-        List<Integer> evenNumbers =
-                filter.filterEvenNumbers(numbers);
+        // Checking if any name has length greater than 5
+        boolean result = names.stream().anyMatch(checkLength);
 
-        System.out.println("Original List: " + numbers);
-        System.out.println("Even Numbers: " + evenNumbers);
+        System.out.println("Is any name longer than 5 characters? " + result);
     }
 }
