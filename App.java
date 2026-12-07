@@ -1,15 +1,15 @@
 
-import java.util.Random;
-import java.util.function.Supplier;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Function;
 
-// Implementing Supplier interface
-class RandomNumberGenerator implements Supplier<Integer> {
-
-    Random random = new Random();
+// Implementing Function interface
+class UppercaseTransformer implements Function<String, String> {
 
     @Override
-    public Integer get() {
-        return random.nextInt(100) + 1;
+    public String apply(String name) {
+        return name.toUpperCase();
     }
 }
 
@@ -17,13 +17,25 @@ public class App {
 
     public static void main(String[] args) {
 
-        // Creating Supplier object
-        Supplier<Integer> supplier = new RandomNumberGenerator();
+        // Creating a list of lowercase strings
+        List<String> names = new ArrayList<>(
+            Arrays.asList("abhinav", "rahul", "amit", "shubham")
+        );
 
-        // Generating 10 random numbers
-        for (int i = 1; i <= 10; i++) {
+        // Creating Function object
+        Function<String, String> transformer = new UppercaseTransformer();
 
-            System.out.println(supplier.get());
+        // Creating a new list to store uppercase strings
+        List<String> upperCaseNames = new ArrayList<>();
+
+        // Transforming each string
+        for (String name : names) {
+
+            upperCaseNames.add(transformer.apply(name));
         }
+
+        // Printing original and transformed lists
+        System.out.println("Original names: " + names);
+        System.out.println("Uppercase names: " + upperCaseNames);
     }
 }
